@@ -216,10 +216,10 @@ class AdminThemeSettingsTest extends TestCase
     }
 
     /**
-     * Detailed Comment: Verifies the login page dynamically renders the active theme logo,
-     * custom theme CSS variables (primary button & header accent), and dark mode switcher controls.
+     * Detailed Comment: Verifies the login page keeps the configured active-theme logo while enforcing the
+     * fixed clinical palette, full-screen hero shell, responsive card, copyright line, and no theme switcher.
      */
-    public function test_login_page_renders_dynamic_theme_logo_colors_and_dark_mode(): void
+    public function test_login_page_renders_dynamic_logo_and_clinical_login_design(): void
     {
         ThemeModel::create([
             'clientcode'           => 'CLI001',
@@ -236,10 +236,13 @@ class AdminThemeSettingsTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('images/theme/clinic_custom_logo_test.png', false);
-        $response->assertSee('--primary-btn-bg: #027F9F;', false);
-        $response->assertSee('--header-accent: #B2C10E;', false);
-        $response->assertSee('data-bs-theme', false);
-        $response->assertSee('id="bd-theme"', false);
-        $response->assertSee('data-bs-theme-value="dark"', false);
+        $response->assertSee('#0d6efd', false);
+        $response->assertSee('images/background/hero.jpg', false);
+        $response->assertSee('login-page-shell', false);
+        $response->assertSee('login-card', false);
+        $response->assertSee('clamp(18rem, 25vw, 28rem)', false);
+        $response->assertSee('© DrainWiz Computer Systems', false);
+        $response->assertDontSee('id="bd-theme"', false);
+        $response->assertDontSee('data-bs-theme-value="dark"', false);
     }
 }
