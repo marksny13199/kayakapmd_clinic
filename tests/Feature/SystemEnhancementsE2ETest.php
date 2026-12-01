@@ -694,27 +694,42 @@ class SystemEnhancementsE2ETest extends TestCase
     }
 
     /**
-     * Detailed Comment: Tier 1 - Feature 22 & 23: Header Theme Switcher Dropdown & Persistence Markup
-     * Verifies that resources/views/components/navbar.blade.php contains a Theme Switcher dropdown
-     * supporting Light, Dark, and System modes, and resources/views/layouts/app.blade.php includes
-     * an inline script in <head> to prevent Flash of Unstyled Content (FOUC).
+     * Detailed Comment: Tier 1 - Feature 22 & 23: App Navbar Shell, Theme Switcher, and App Shell Markup
+     * Verifies that resources/views/components/navbar.blade.php uses the compact app-navbar shell with
+     * app-header-btn controls, keeps the Light/Dark/System dropdown, and that layouts/app.blade.php
+     * contains the app-shell/app-inset layout with PJAX-style wrapper containers.
      */
-    public function test_tier1_navbar_theme_switcher_dropdown_and_markup(): void
+    public function test_tier1_app_navbar_shell_theme_switcher_and_app_shell_markup(): void
     {
-        // 1. Verify navbar theme dropdown markup
+        // 1. Verify the adapted navbar shell and compact button styling
         $navbarHtml = view('components/navbar')->render();
+        $this->assertStringContainsString('<header class="app-navbar d-flex align-items-center">', $navbarHtml);
+        $this->assertStringContainsString('class="app-header-btn" id="hide-sidebar"', $navbarHtml);
+        $this->assertStringContainsString('title="Toggle sidebar"', $navbarHtml);
+        $this->assertStringContainsString('aria-expanded="true"', $navbarHtml);
+        $this->assertStringContainsString('class="ms-auto d-flex align-items-center gap-1"', $navbarHtml);
+        $this->assertStringNotContainsString('id="app_navbar_logo"', $navbarHtml);
+        $this->assertStringNotContainsString('alt="company_logo"', $navbarHtml);
+        $this->assertStringContainsString('class="fa-solid fa-bars"', $navbarHtml);
+        $this->assertStringNotContainsString('mdi-', $navbarHtml);
+
+        // 2. Verify navbar theme dropdown markup is preserved
         $this->assertStringContainsString('id="theme_switcher_dropdown"', $navbarHtml);
         $this->assertStringContainsString('id="bd-theme"', $navbarHtml);
         $this->assertStringContainsString('data-bs-theme-value="light"', $navbarHtml);
         $this->assertStringContainsString('data-bs-theme-value="dark"', $navbarHtml);
         $this->assertStringContainsString('data-bs-theme-value="system"', $navbarHtml);
 
-        // 2. Verify layouts/app.blade.php contains inline script in <head> to prevent FOUC
+        // 3. Verify layouts/app.blade.php contains the new shell and PJAX wrapper markup
         $layoutPath = resource_path('views/layouts/app.blade.php');
         $this->assertFileExists($layoutPath);
         $layoutHtml = file_get_contents($layoutPath);
-        $this->assertStringContainsString("localStorage.getItem('theme", $layoutHtml);
-        $this->assertStringContainsString("setAttribute('data-bs-theme", $layoutHtml);
+        $this->assertStringContainsString('class="d-flex h-100 app-shell"', $layoutHtml);
+        $this->assertStringContainsString('class="app-inset"', $layoutHtml);
+        $this->assertStringContainsString('id="admin-main-content"', $layoutHtml);
+        $this->assertStringContainsString('id="pjax-styles"', $layoutHtml);
+        $this->assertStringContainsString('id="pjax-modals"', $layoutHtml);
+        $this->assertStringContainsString('id="pjax-scripts"', $layoutHtml);
     }
 
     /* =========================================================================

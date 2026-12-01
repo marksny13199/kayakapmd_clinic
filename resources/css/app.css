@@ -27,6 +27,24 @@ body {
     font-family: 'MyFont', sans-serif !important;
 }
 
+/*
+ * Detailed Comment: Form field borders are thicker and darker than Bootstrap's default (1px #dee2e6)
+ * so empty fields are easy to see. Focus (.form-control:focus), validation (.is-invalid/.is-valid),
+ * and dark-mode rules remain more specific and still win.
+ */
+:root {
+    --app-input-border-color: #3d97ad;
+    --app-input-border-width: 2px;
+}
+
+.form-control,
+.form-select,
+.input-group-text,
+.form-check-input {
+    border-width: var(--app-input-border-width);
+    border-color: var(--app-input-border-color);
+}
+
 /* Detailed Comment: Ensure Select2 dropdown renders with full width and floats cleanly above modal dialogs */
 .select2-container {
     width: 100% !important;
@@ -36,15 +54,16 @@ body {
     z-index: 9999 !important;
 }
 
+/* Detailed Comment: Select2 single-selection box mirrors the thicker app input border; height adds both borders without relying on calc multiplication */
 .select2-container--default .select2-selection--single {
-    height: calc(1.5em + 0.75rem + 2px);
+    height: calc(1.5em + 0.75rem + var(--app-input-border-width) + var(--app-input-border-width));
     padding: 0.375rem 0.75rem;
     font-size: 1rem;
     font-weight: 400;
     line-height: 1.5;
     color: #212529;
     background-color: #fff;
-    border: 1px solid #ced4da;
+    border: var(--app-input-border-width) solid var(--app-input-border-color);
     border-radius: 0.375rem;
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
@@ -55,11 +74,13 @@ body {
     color: #212529;
 }
 
+/* Detailed Comment: Keep the Select2 arrow inside the border by excluding both borders from its height */
 .select2-container--default .select2-selection--single .select2-selection__arrow {
-    height: calc(1.5em + 0.75rem + 2px);
+    height: calc(1.5em + 0.75rem);
     right: 0.75rem;
 }
 
+/* Detailed Comment: Focused and open Select2 controls use Bootstrap's blue focus ring */
 .select2-container--default.select2-container--focus .select2-selection--single,
 .select2-container--default.select2-container--open .select2-selection--single {
     border-color: #86b7fe;
@@ -67,14 +88,15 @@ body {
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
 }
 
+/* Detailed Comment: Dropdown panel and search field inherit the same app border token */
 .select2-dropdown {
-    border: 1px solid #ced4da;
+    border: 1px solid var(--app-input-border-color);
     border-radius: 0.375rem;
     box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }
 
 .select2-container--default .select2-search--dropdown .select2-search__field {
-    border: 1px solid #ced4da;
+    border: var(--app-input-border-width) solid var(--app-input-border-color);
     border-radius: 0.375rem;
     padding: 0.375rem 0.75rem;
     font-size: 0.875rem;
@@ -99,6 +121,468 @@ body {
 .column-filter-menu {
     z-index: 1070 !important;
     position: absolute !important;
+}
+
+/* =========================================================
+   ARROW TABS
+========================================================= */
+
+/* Detailed Comment: Horizontal arrow-shaped tab strip used by paired teal/lime tranche views */
+.arrow-tabs {
+    display: flex;
+    width: 100%;
+}
+
+/* Detailed Comment: Individual teal-view tab; negative margin and clip-path create the interlocking arrow */
+.arrow-tab {
+    position: relative;
+
+    min-height: 52px;
+
+    border: 0;
+
+    padding: 0 35px 0 25px;
+
+    background: #e9ecef;
+
+    color: #495057;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    /* Create the arrow shape */
+    clip-path: polygon(
+        0 0,
+        calc(100% - 20px) 0,
+        100% 50%,
+        calc(100% - 20px) 100%,
+        0 100%,
+        20px 50%
+    );
+
+    margin-right: -15px;
+
+    z-index: 1;
+
+    transition: all 0.2s ease;
+}
+
+/* Detailed Comment: Individual lime-view tab with the same arrow geometry and a different active color */
+.arrow-tab2 {
+    position: relative;
+
+    min-height: 52px;
+
+    border: 0;
+
+    padding: 0 35px 0 25px;
+
+    background: #e9ecef;
+
+    color: #495057;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    /* Create the arrow shape */
+    clip-path: polygon(
+        0 0,
+        calc(100% - 20px) 0,
+        100% 50%,
+        calc(100% - 20px) 100%,
+        0 100%,
+        20px 50%
+    );
+
+    margin-right: -15px;
+
+    z-index: 1;
+
+    transition: all 0.2s ease;
+}
+
+/* Detailed Comment: First tab omits the left notch so the strip starts flush */
+.arrow-tab:first-child {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 20px) 0,
+        100% 50%,
+        calc(100% - 20px) 100%,
+        0 100%
+    );
+
+    padding-left: 20px;
+}
+
+.arrow-tab2:first-child {
+    clip-path: polygon(
+        0 0,
+        calc(100% - 20px) 0,
+        100% 50%,
+        calc(100% - 20px) 100%,
+        0 100%
+    );
+
+    padding-left: 20px;
+}
+
+/* Detailed Comment: Active tabs lift above their neighbours using the paired accent colors */
+.arrow-tab.active {
+    background: #007f9f;
+    color: #fff;
+
+    z-index: 2;
+}
+
+.arrow-tab2.active {
+    background: #b4c40a;
+    color: #fff;
+
+    z-index: 2;
+}
+
+/* Detailed Comment: Inactive tabs give a subtle hover cue without changing the active state */
+.arrow-tab:not(.active):hover {
+    background: #dee2e6;
+}
+
+.arrow-tab2:not(.active):hover {
+    background: #dee2e6;
+}
+
+/* Detailed Comment: Second tab sits above the first tab's arrow */
+.arrow-tab:nth-child(2) {
+    z-index: 1;
+}
+
+.arrow-tab2:nth-child(2) {
+    z-index: 1;
+}
+
+/* =========================================================
+   RESPONSIVE ARROW TABS
+========================================================= */
+
+/* Detailed Comment: Stack arrow tabs and remove the clip-path on small screens so labels remain readable */
+@media (max-width: 768px) {
+    .arrow-tabs {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .arrow-tab,
+    .arrow-tab:first-child {
+        width: 100%;
+
+        margin-right: 0;
+
+        min-height: 48px;
+
+        padding: 0 20px;
+
+        clip-path: none;
+
+        border-radius: 6px;
+
+        justify-content: flex-start;
+    }
+
+    .arrow-tab2,
+    .arrow-tab2:first-child {
+        width: 100%;
+
+        margin-right: 0;
+
+        min-height: 48px;
+
+        padding: 0 20px;
+
+        clip-path: none;
+
+        border-radius: 6px;
+
+        justify-content: flex-start;
+    }
+}
+
+/* =========================================================
+   TRANCHE LABELS
+========================================================= */
+
+/* Detailed Comment: Large tranche headings align and stretch alongside the arrow tab strip */
+.tranche-label {
+    flex: 1;
+
+    min-height: 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #045c72;
+
+    font-size: 24px;
+    font-weight: bold;
+
+    margin-left: -5px;
+
+    white-space: nowrap;
+}
+
+.tranche-label sup {
+    font-size: 0.6em;
+    position: relative;
+    top: -0.3em;
+}
+
+/* Detailed Comment: Lime tranche variant uses the paired accent color */
+.tranche-label2 {
+    flex: 1;
+
+    min-height: 5px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #b4c40a;
+
+    font-size: 24px;
+    font-weight: bold;
+
+    margin-left: -5px;
+
+    white-space: nowrap;
+}
+
+.tranche-label2 sup {
+    font-size: 0.6em;
+    position: relative;
+    top: -0.3em;
+}
+
+/* =========================================================
+   SIDEBAR NAVIGATION COLORS
+========================================================= */
+
+/* Detailed Comment: The sidebar is an <aside> flex column; match the layout's critical 16rem width so Vite CSS does not override it */
+#admin_sidebar {
+    flex: 0 0 auto;
+    width: 16rem;
+    max-width: 16rem;
+}
+
+/* Detailed Comment: Inactive admin sidebar links and icons use a pale yellow accent for contrast against the dark rail; long labels wrap instead of overflowing */
+#admin_sidebar .nav-link {
+    color: #fcffd6 !important;
+    border-radius: 0.375rem;
+    white-space: normal;
+    word-break: break-word;
+}
+
+#admin_sidebar .nav-link i {
+    color: #fcffd6;
+}
+
+/* Detailed Comment: Active item stays white with dark text and icons */
+#admin_sidebar .nav-link.active {
+    background-color: #fff;
+    color: #212529 !important;
+}
+
+#admin_sidebar .nav-link.active i {
+    color: #212529;
+}
+
+/* Detailed Comment: Hovering an inactive item darkens its icon and text while keeping a faint white wash */
+#admin_sidebar .nav-link:not(.active):hover i {
+    color: #000 !important;
+}
+
+#admin_sidebar .nav-link:not(.active):hover {
+    color: #000 !important;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Detailed Comment: Collapse sublinks are smaller and indented without inline style attributes */
+#admin_sidebar .sidebar-sublink {
+    font-size: 0.875rem;
+    padding-left: 2.75rem;
+}
+
+/* Detailed Comment: Collapse panels stay transparent instead of inheriting a card surface */
+#admin_sidebar .collapse .card-body {
+    background: transparent;
+}
+
+/* Detailed Comment: Chevron indicators follow the link color; MDI rules are harmless, while Font Awesome carets match the installed icon font */
+#admin_sidebar .nav-link .mdi-chevron-down,
+#admin_sidebar .nav-link .fa-caret-down {
+    color: #fcffd6;
+}
+
+#admin_sidebar .nav-link.active .mdi-chevron-down,
+#admin_sidebar .nav-link.active .fa-caret-down {
+    color: #000 !important;
+}
+
+/* =========================================================
+   APP SHELL — shadcn-style inset layout
+========================================================= */
+
+/* Detailed Comment: Neutral canvas behind the floating content card */
+.app-shell {
+    background-color: #fafafa;
+}
+
+/*
+ * Detailed Comment: SweetAlert2 adds .swal2-height-auto to <body> and sets height:auto,
+ * which collapses the fixed-height app shell (sidebar included).
+ * It also adds scrollbar-compensation padding-right; our scroll happens
+ * in #admin-main-content, so both must be neutralized while a swal is open.
+ * Higher specificity + !important beats Swal's injected stylesheet.
+ */
+html body.swal2-height-auto {
+    height: 100vh !important;
+}
+
+body.swal2-shown {
+    padding-right: 0 !important;
+}
+
+/* Detailed Comment: Content area renders as a floating rounded card (variant="inset") with its own scroll boundary */
+.app-inset {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin: 0.5rem;
+    border-radius: 1rem;
+    background-color: #fff;
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.04),
+        0 0 0 1px rgba(0, 0, 0, 0.03);
+    overflow: hidden;
+}
+
+/* Detailed Comment: Header inside the content card keeps a fixed 4rem height and bottom separator */
+.app-navbar {
+    flex: 0 0 auto;
+    height: 4rem;
+    padding: 0 1.5rem;
+    gap: 0.5rem;
+    background-color: #fff;
+    border-bottom: 1px solid #e4e4e7;
+}
+
+/* Detailed Comment: Compact header action buttons share sizing and hover treatment */
+.app-header-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    height: 2.25rem;
+    padding: 0 0.6rem;
+    border: none;
+    border-radius: 0.375rem;
+    background: transparent;
+    color: #3f3f46;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.app-header-btn:hover {
+    background-color: #f4f4f5;
+    color: #18181b;
+}
+
+/* Detailed Comment: Sidebar header keeps the logo on a white plate with a reserved brand area */
+#admin_sidebar .sidebar-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    min-height: 6.5rem;
+    flex: 0 0 auto;
+}
+
+#admin_sidebar .sidebar-logo {
+    width: 100%;
+    height: auto;
+    max-height: 6rem;
+    object-fit: contain;
+    background-color: #fff;
+    border-radius: 0.5rem;
+    padding: 1rem;
+}
+
+#admin_sidebar .sidebar-brand {
+    font-size: 1.05rem;
+    letter-spacing: 0.02em;
+    color: #fcffd6;
+}
+
+/* Detailed Comment: Collapsed icon-only rail replaces the logo and labels with a compact mark */
+#admin_sidebar .sidebar-collapsed-mark {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background-color: #18181b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+#admin_sidebar.sidebar-collapsed {
+    width: 3rem;
+}
+
+#admin_sidebar.sidebar-collapsed .sidebar-brand,
+#admin_sidebar.sidebar-collapsed .sidebar-logo,
+#admin_sidebar.sidebar-collapsed .sidebar-sublink,
+#admin_sidebar.sidebar-collapsed .mdi-chevron-down {
+    display: none !important;
+}
+
+#admin_sidebar.sidebar-collapsed .sidebar-collapsed-mark {
+    display: flex;
+}
+
+#admin_sidebar.sidebar-collapsed .sidebar-header {
+    justify-content: center;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+}
+
+#admin_sidebar.sidebar-collapsed .sidebar-body {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+#admin_sidebar.sidebar-collapsed .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0;
+    gap: 0 !important;
+    padding: 0.6rem 0.5rem;
+    text-align: center;
+}
+
+#admin_sidebar.sidebar-collapsed .nav-link i {
+    font-size: 1rem;
+    line-height: 1;
+}
+
+/* Detailed Comment: Collapse toggle buttons get the same white hover wash as other sidebar nav buttons */
+#admin_sidebar .nav button.nav-link:hover {
+    background-color: #fff !important;
 }
 
 /* ==========================================================================
@@ -252,6 +736,23 @@ body {
 
 [data-bs-theme="dark"] .navbar .btn-light:hover,
 [data-bs-theme="dark"] .navbar .btn-light:focus {
+    background-color: #343a40 !important;
+    color: #ffffff !important;
+}
+
+/* Detailed Comment: The adapted app-navbar uses custom button classes, so dark mode needs matching chrome rules */
+[data-bs-theme="dark"] .app-navbar {
+    background-color: #1b1e22 !important;
+    color: #dee2e6 !important;
+    border-bottom-color: #3f3f46 !important;
+}
+
+[data-bs-theme="dark"] .app-header-btn {
+    color: #dee2e6 !important;
+}
+
+[data-bs-theme="dark"] .app-header-btn:hover,
+[data-bs-theme="dark"] .app-header-btn:focus {
     background-color: #343a40 !important;
     color: #ffffff !important;
 }
